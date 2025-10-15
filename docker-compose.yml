@@ -1,0 +1,38 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: metabase_db
+      MYSQL_USER: metabase_user
+      MYSQL_PASSWORD: metabase_pass
+      MYSQL_ROOT_HOST: "%"
+    command: --default-authentication-plugin=mysql_native_password
+    volumes:
+      - ./data/mysql_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    networks:
+      - metanet
+
+  metabase:
+    image: metabase/metabase:latest
+    container_name: metabase
+    restart: always
+    volumes:
+      - ./data/metabase:/metabase-data
+    ports:
+      - "3000:3000"
+    # depends_on:
+    #   - mysql
+    networks:
+      - metanet
+
+networks:
+  metanet:
+    driver: bridge
+
+volumes:
+  mysql_data:
